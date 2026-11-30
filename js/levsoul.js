@@ -588,6 +588,7 @@ var LEVSOUL = (function () {
       ['Próxima mensalidade', A.proximo_vencimento ? ddmm(A.proximo_vencimento) + ' · ' + brl(A.valor_aberto) + (A.dias_atraso ? ' · ' + A.dias_atraso + ' dias em atraso' : '') : '—'],
       ['Como paga', A.meio_pagamento === 'cartao' ? 'Cartão no automático' : (A.meio_pagamento === 'pix' ? 'Pix todo mês' : '—')],
       A.pausada_ate ? ['Pausada até', ddmmaa(A.pausada_ate)] : null,
+      A.encerra_em ? ['Encerramento pedido', 'vale até ' + ddmmaa(A.encerra_em) + ' (fim do mês já pago)'] : null,
       ['Ficha no Feegow', LIGACAO[A.ligacao_feegow] || A.ligacao_feegow || '—'],
       ['Entrou', (A.porta === 'site' ? 'pelo site' : 'pela secretaria') + (A.fechado_por ? ' · fechou ' + A.fechado_por : '')]
     ]));
@@ -638,7 +639,7 @@ var LEVSOUL = (function () {
     }
     var a = aviso(P.corpo);
     var ativa = ['em_dia', 'inadimplente', 'pausada', 'aguardando_pagamento'].indexOf(A.situacao) >= 0;
-    var bPausa = A.situacao === 'em_dia' || A.situacao === 'inadimplente' ? bt('btn btn-s', 'Pausar 30 dias', function () {
+    var bPausa = !A.encerra_em && (A.situacao === 'em_dia' || A.situacao === 'inadimplente') ? bt('btn btn-s', 'Pausar 30 dias', function () {
       if (!confirm('Pausar o Lev Soul de ' + primeiro(A.titular_nome) + ' por 30 dias? A mensalidade empurra 30 dias e a pausa é uma só.')) return;
       acao(bPausa, a, function () { return rpc('ls_cx_assinatura_pausar', { p_id: A.id, p_dias: 30 }); },
         function (j) { avisa('Pausada até ' + ddmm(j.pausada_ate) + '.'); popAss(A.id); recarregar(); });
@@ -666,7 +667,7 @@ var LEVSOUL = (function () {
   }
   function encerrar(A) {
     var P = moldura.pop({ largura: '480px', titulo: 'Encerrar assinatura', sobre: true });
-    cab(P, '', 'Encerrar o Lev Soul de ' + primeiro(A.titular_nome), 'Antes de encerrar, ofereça a pausa de 30 dias: muita gente volta.');
+    cab(P, '', 'Encerrar o Lev Soul de ' + primeiro(A.titular_nome), A.encerra_em ? 'O encerramento já foi pedido: vale até ' + ddmm(A.encerra_em) + '.' : 'Antes de encerrar, ofereça a pausa de 30 dias: muita gente volta.');
     var f = el('div', 'ls-form');
     f.innerHTML = campo('Quem pediu', '<select class="fc" id="ls-e-tipo"><option value="cancelada">A própria pessoa pediu</option>' +
       (ehAdm() ? '<option value="encerrada">A casa encerrou</option>' : '') + '</select>') +
@@ -674,11 +675,12 @@ var LEVSOUL = (function () {
         '<option>Momento da terapia mudou</option><option>Prefere não dizer</option><option>Outro</option></select>') +
       campo('Detalhe (opcional)', '<input type="text" class="fc" id="ls-e-obs" maxlength="200" autocomplete="off">');
     P.corpo.appendChild(f);
+    P.corpo.appendChild(el('p', 'ls-nota', 'Quando a própria pessoa pede, vale no fim do mês já pago: nada mais é cobrado e a família segue membro até lá. Quando a casa encerra, vale na hora.'));
     var a = aviso(P.corpo);
     var ok = bt('btn btn-d', 'Encerrar', function () {
       var mot = f.querySelector('#ls-e-mot').value + (f.querySelector('#ls-e-obs').value.trim() ? ': ' + f.querySelector('#ls-e-obs').value.trim() : '');
       acao(ok, a, function () { return rpc('ls_cx_assinatura_encerrar', { p_id: A.id, p_tipo: f.querySelector('#ls-e-tipo').value, p_motivo: mot }); },
-        function () { P.fechar(); avisa('Assinatura encerrada.'); popAss(A.id); recarregar(); });
+        function (j) { P.fechar(); avisa(j && j.vale_ate ? 'Encerramento registrado: vale até ' + ddmm(j.vale_ate) + '.' : 'Assinatura encerrada.'); popAss(A.id); recarregar(); });
     });
     rodape(P, [bt('btn btn-s', 'Voltar', function () { P.fechar(); }), ok]);
   }
