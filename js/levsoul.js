@@ -64,7 +64,7 @@ var LEVSOUL = (function () {
     INDICACAO_OBRIGATORIA: 'Pergunte se houve indicação e marque a resposta.',
     TRAZIDO_POR_INVALIDO: 'Escolha quem trouxe este cliente.',
     SO_VIGENTE_PAUSA: 'Só uma assinatura ativa pode pausar.',
-    JA_PAUSOU: 'A pausa de 30 dias é uma só, e esta assinatura já usou.',
+    JA_PAUSOU: 'A pausa de 1 mês é uma só, e esta assinatura já usou.',
     ASSINATURA_JA_FECHADA: 'Esta assinatura já estava encerrada.',
     COBRANCA_NAO_ABERTA: 'Esta mensalidade não está mais em aberto.',
     PACIENTE_INEXISTENTE: 'Não achei essa ficha no Feegow. Confira o número.',
@@ -639,8 +639,8 @@ var LEVSOUL = (function () {
     }
     var a = aviso(P.corpo);
     var ativa = ['em_dia', 'inadimplente', 'pausada', 'aguardando_pagamento'].indexOf(A.situacao) >= 0;
-    var bPausa = !A.encerra_em && (A.situacao === 'em_dia' || A.situacao === 'inadimplente') ? bt('btn btn-s', 'Pausar 30 dias', function () {
-      if (!confirm('Pausar o Lev Soul de ' + primeiro(A.titular_nome) + ' por 30 dias? A mensalidade empurra 30 dias e a pausa é uma só.')) return;
+    var bPausa = !A.encerra_em && (A.situacao === 'em_dia' || A.situacao === 'inadimplente') ? bt('btn btn-s', 'Pausar 1 mês', function () {
+      if (!confirm('Pausar o Lev Soul de ' + primeiro(A.titular_nome) + ' por 1 mês? A mensalidade passa para o mesmo dia do mês seguinte e a pausa é uma só.')) return;
       acao(bPausa, a, function () { return rpc('ls_cx_assinatura_pausar', { p_id: A.id, p_dias: 30 }); },
         function (j) { avisa('Pausada até ' + ddmm(j.pausada_ate) + '.'); popAss(A.id); recarregar(); });
     }) : null;
@@ -667,7 +667,7 @@ var LEVSOUL = (function () {
   }
   function encerrar(A) {
     var P = moldura.pop({ largura: '480px', titulo: 'Encerrar assinatura', sobre: true });
-    cab(P, '', 'Encerrar o Lev Soul de ' + primeiro(A.titular_nome), A.encerra_em ? 'O encerramento já foi pedido: vale até ' + ddmm(A.encerra_em) + '.' : 'Antes de encerrar, ofereça a pausa de 30 dias: muita gente volta.');
+    cab(P, '', 'Encerrar o Lev Soul de ' + primeiro(A.titular_nome), A.encerra_em ? 'O encerramento já foi pedido: vale até ' + ddmm(A.encerra_em) + '.' : 'Antes de encerrar, ofereça a pausa de 1 mês: muita gente volta.');
     var f = el('div', 'ls-form');
     f.innerHTML = campo('Quem pediu', '<select class="fc" id="ls-e-tipo"><option value="cancelada">A própria pessoa pediu</option>' +
       (ehAdm() ? '<option value="encerrada">A casa encerrou</option>' : '') + '</select>') +
