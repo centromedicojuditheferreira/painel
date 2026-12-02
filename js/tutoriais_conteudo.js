@@ -151,5 +151,39 @@ var TUT_CONTEUDO = {
       e: 'A acusação fica na lista <b>Guias acusadas</b> até a guia entrar no sistema; aí some sozinha e a consulta sai do vermelho. Se não entrar em 2 horas, a Administração é avisada.<br>' +
          'Se o Cortex disser que a guia <b>já está no sistema</b> mas a carteirinha não está na ficha de ninguém, o problema é o cadastro: coloque a carteirinha na ficha do paciente no Feegow. Em até 15 minutos a guia aparece.' }
   ]
+  },
+
+  levsoul: {   /* LEV SOUL · tutorial da recepção (etapa 07, 02/12/2026) */
+    titulo: 'Manual da tela Lev Soul', secao: 'Assinaturas', versao: 1, telas: ['levsoul'], ondeAbre: 'a tela Lev Soul',
+    resumo: 'Contratar, acompanhar assinantes, responder pedidos, cuidar das empresas e ver as comissões.',
+    passos: [
+    { vis: function(){ return TUT.icone('L'); }, t: 'Para que serve',
+      p: 'A tela <b>Lev Soul</b> cuida das assinaturas: quem está contratando, quem já é assinante, o que os clientes pediram, as empresas parceiras e as suas comissões.',
+      e: 'O número vermelho no menu é o total de coisas para resolver. <b>Pedidos dos clientes</b> têm resposta obrigatória.' },
+    { vis: function(){ return TUT.linha([['Disse sim', 'Nova contratação', ''], ['Link', 'pelo robô', 'WhatsApp'], ['Aceitou e pagou', 'Assinante', '', 'ok']]); },
+      t: 'Funil: contratar',
+      p: 'Quando a pessoa disser sim, toque em <b>Nova contratação</b> com ela ainda na conversa, preencha e toque em <b>Gerar o link</b>. Depois, <b>Enviar pelo robô</b> (sai em até 1 minuto, das 8h às 20h).',
+      e: 'Cada contratação mostra onde parou: não abriu, abriu e parou, aceitou e falta pagar. Parado há muito tempo, um toque de cuidado pelo WhatsApp costuma destravar.<br><b>Meu link</b>: quem assinar sozinho pelo seu link conta como seu.' },
+    { vis: function(){ return TUT.linha([['Cartão', 'passa sozinho', 'todo mês', 'ok'], ['Pix', 'precisa lembrar', 'todo mês', 'quente']]); },
+      t: 'Sempre ofereça o cartão',
+      p: 'No cartão a mensalidade passa sozinha todo mês e não ocupa o limite: a pessoa não precisa lembrar de nada. No Pix, ela precisa pagar todo mês.',
+      e: 'Quem já paga no Pix pode trocar sozinho: na <b>área do cliente</b> do site aparece o botão <b>Passar para o cartão</b> quando a próxima mensalidade já está gerada.' },
+    { vis: function(){ return TUT.linha([['Em dia', '', '', 'ok'], ['Atrasada', 'sessão particular', 'R$ 150', 'quente'], ['Pausada', '1 mês', '']]); },
+      t: 'Assinantes',
+      p: 'Toque no nome para ver tudo: família, mensalidades, mensagens enviadas e comissões. Os lembretes de pagamento saem sozinhos pelo WhatsApp, às 9h, de segunda a sábado.',
+      e: '<b>Mensalidade atrasada:</b> do dia seguinte ao vencimento em diante, a sessão é cobrada como <b>particular</b>, até o pagamento cair.<br><b>Registrar pagamento</b> é só para o que foi pago fora da plataforma.<br><b>Encerrar:</b> antes, ofereça a <b>pausa de 1 mês</b> (uma só): muita gente volta.' },
+    { vis: function(){ return TUT.linha([['Pedido', 'do cliente', 'responder', 'quente'], ['Colaborador', '1ª mensagem', 'enviar'], ['Cadastro', 'sem CPF', 'completar no Feegow']]); },
+      t: 'Pendências',
+      p: '<b>Pedidos dos clientes</b> (família, remarcação, pausa, cancelamento, estorno): responda sempre. <b>Colaboradores: 1ª mensagem</b>: abra a conversa com o texto pronto, envie pelo WhatsApp da recepção e toque em <b>Já enviei</b>.',
+      e: '<b>Cadastros sem Feegow:</b> o Lev Soul liga a pessoa ao Feegow <b>pelo CPF</b>. Peça o CPF e complete a ficha no Feegow; o Cortex atualiza sozinho.' },
+    { vis: function(){ return TUT.linha([['Incluir', 'colaborador', ''], ['Administração', 'libera', 'no Telegram'], ['1ª mensagem', 'pela recepção', '', 'ok']]); },
+      t: 'Empresas',
+      p: 'Na empresa parceira, os colaboradores não pagam mensalidade e a sessão sai a <b>R$ 60</b>. A lista de cada empresa é mantida pela recepção: inclua o colaborador (nome e WhatsApp) e a Administração libera.',
+      e: 'Liberado, ele aparece em <b>Pendências → Colaboradores: 1ª mensagem</b>. A família entra como dependente. Colaborador que saiu da empresa: <b>Desligar</b>, com o motivo.<br>Proposta de empresa pelo site é com a Administração.' },
+    { vis: function(){ return TUT.linha([['Contratou', 'Aguardando', 'o 2º mês'], ['Pagou o 2º mês', 'Liberada', ''], ['Administração', 'Paga', '', 'ok']]); },
+      t: 'Comissões',
+      p: 'A comissão é sobre a <b>primeira mensalidade</b>: quem trouxe e quem fechou dividem; pelo seu link pessoal, ela é toda sua.',
+      e: 'Ela só é liberada depois que o cliente paga o <b>segundo mês</b>. Se cancelar antes, é anulada.' }
+  ]
   }
 };
