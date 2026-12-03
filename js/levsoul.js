@@ -48,7 +48,7 @@ var LEVSOUL = (function () {
   var SIT_PEDIDO = { aberta: ['Aberto', 'atencao'], em_analise: ['Em análise', 'espera'], aprovada: ['Aprovado', 'ok'], negada: ['Negado', 'pend'], concluida: ['Concluído', 'ok'] };
   var TIPO_PEDIDO = { estorno: 'Estorno', familia: 'Incluir alguém da família', remarcacao: 'Remarcação', pausa: 'Pausa', cancelamento: 'Cancelamento', outro: 'Outro assunto' };
   var LIGACAO = { ok: 'Ligado ao Feegow', sem_cpf: 'Sem CPF', nao_encontrado: 'CPF não achado no Feegow', duplicado: 'CPF em mais de uma ficha', pendente: 'Ligação pendente' };
-  var PAPEL_COM = { trouxe: 'Trouxe', fechou: 'Fechou', trouxe_e_fechou: 'Trouxe e fechou', link_pessoal: 'Link pessoal' };
+  var PAPEL_COM = { trouxe: 'Trouxe', fechou: 'Fechou', trouxe_e_fechou: 'Trouxe e fechou', link_pessoal: 'Link pessoal', bonus_cartao: 'Bônus do cartão' };
   var EST_COM = { aguardando: ['Aguardando o 2º mês', 'espera'], liberada: ['Liberada', 'atencao'], paga: ['Paga', 'ok'], anulada: ['Anulada', 'pend'] };
   var FINALIDADE = { convite: 'Link de contratação', pagamento_pendente: 'Pagamento pendente', boas_vindas: 'Boas-vindas', codigo: 'Código de acesso',
                      mensalidade_chegando: 'Mensalidade chegando', mensalidade_chegando_familia: 'Mensalidade chegando', mensalidade_vence_hoje: 'Mensalidade vence hoje',
@@ -1094,7 +1094,7 @@ var LEVSOUL = (function () {
   function popComissao(k) {
     var P = moldura.pop({ largura: '480px', titulo: 'Comissão' });
     cab(P, tag(EST_COM[k.estado]), brl(k.valor), k.titular + ' · ' + (PAPEL_COM[k.papel] || k.papel) + ' · ' + Number(k.percentual) + '%');
-    P.corpo.appendChild(info([['De', k.usuario || '—'], ['Contratou em', quando(k.aceite_em)], k.liberada_em ? ['Liberada em', quando(k.liberada_em)] : null, k.paga_em ? ['Paga em', quando(k.paga_em)] : null]));
+    P.corpo.appendChild(info([['De', k.usuario || '—'], ['Contratou em', quando(k.aceite_em)], k.liberada_em ? ['Liberada em', quando(k.liberada_em)] : null, (k.estado === 'liberada' && k.pagar_em) ? ['Pagar em', k.pagar_em.split('-').reverse().join('/')] : null, k.paga_em ? ['Paga em', quando(k.paga_em)] : null]));
     if (!ehAdm() || ['aguardando', 'liberada'].indexOf(k.estado) < 0) { rodape(P, [bt('btn btn-p', 'Fechar', function () { P.fechar(); })]); return; }
     var a = aviso(P.corpo);
     function marca(b, est) {
