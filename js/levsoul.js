@@ -22,6 +22,7 @@ var LEVSOUL = (function () {
              colab: null, colabErro: '', pedidos: null, pedidosErro: '', cadastros: null, cadErro: '',
              empresas: null, empErro: '', liberacoes: null, libErro: '', leads: null, leadsErro: '',
              comMes: null, com: null, comErro: '',
+             acolher: null, acolherErro: '',
              dono: null, donoErro: '', equipe: null };
   }
   var st = novoEstado();
@@ -198,6 +199,7 @@ var LEVSOUL = (function () {
   var ultimoResumo = 0;
   function carregarResumo() {
     if (!logado()) return;
+    carregarAcolher();
     var meu = ++st.pedidoResumo; ultimoResumo = Date.now();
     rpc('ls_cx_resumo').then(function (j) {
       if (meu !== st.pedidoResumo) return;
@@ -207,6 +209,20 @@ var LEVSOUL = (function () {
       if (primeira && !st.agVista) st.agVista = st.resumo.modo === 'completo' ? 'avisos' : 'transicao';
       if (naTela()) { desenhar(); }
     }, function () { /* sem o resumo a aba funciona igual, só sem os números */ });
+  }
+  /* LEV SOUL v1.1 (08/12/2026): assinante novo esperando a recepção chamar no WhatsApp para marcar a 1ª sessão.
+     Lido junto com o resumo (na entrada e de 5 em 5 min) e entregue ao Início e aos avisos do navegador. */
+  function carregarAcolher() {
+    if (!logado()) return;
+    rpc('ls_cx_acolhimentos').then(function (j) {
+      st.acolher = Array.isArray(j) ? j : []; st.acolherErro = ''; avisaFora(); redesenha();
+    }, function (er) {
+      st.acolherErro = erroTxt(er); if (st.acolher === null) st.acolher = []; avisaFora(); redesenha();
+    });
+  }
+  function avisaFora() {
+    if (window.GV && GV.chipsMudaram) GV.chipsMudaram();
+    if (window.ALERTA && ALERTA.atualizar) ALERTA.atualizar();
   }
   /* o número do menu: confere a cada 5 minutos enquanto alguém estiver no Cortex */
   setInterval(function () { if (logado() && Date.now() - ultimoResumo > 5 * 60000) carregarResumo(); }, 60000);
@@ -240,6 +256,7 @@ var LEVSOUL = (function () {
     rpc('ls_cx_colaboradores_contatar').then(g1[0], g1[1]);
     rpc('ls_cx_solicitacoes', { p_so_abertas: true }).then(g2[0], g2[1]);
     rpc('ls_cx_cadastros_pendencias').then(g3[0], g3[1]);
+    carregarAcolher();
   }
   function carregarEmpresas() {
     var g1 = guarda('empresas', 'empErro'), g2 = guarda('liberacoes', 'libErro'), g3 = guarda('leads', 'leadsErro');
@@ -266,7 +283,7 @@ var LEVSOUL = (function () {
     r.innerHTML = '';
     var R = st.resumo || {};
     var abas = [['funil', 'Funil', R.funil, R.funil_atencao], ['assinantes', 'Assinantes', R.ativos, R.em_atraso], ['agenda', 'Agenda', R.agenda, R.agenda],
-                ['pendencias', 'Pendências', (R.pedidos || 0) + (R.cadastros || 0) + (R.colaboradores || 0), 1],
+                ['pendencias', 'Pendências', (R.acolhimento || 0) + (R.pedidos || 0) + (R.cadastros || 0) + (R.colaboradores || 0), 1],
                 ['empresas', 'Empresas', (R.liberacoes || 0) + (R.leads || 0), 1], ['comissoes', 'Comissões']];
     if (ehAdm()) abas.push(['dono', 'Visão do dono']);
     var barra = el('div', 'seg ls-abas'); barra.setAttribute('role', 'tablist');
@@ -611,6 +628,11 @@ var LEVSOUL = (function () {
       var linha = el('div', 'ls-mini-l', '<span class="t">' + (c.numero === 1 ? 'Ativação' : c.numero + 'ª mensalidade') + ' <small>vence ' + esc(ddmm(c.vencimento)) +
         (c.paga_em ? ' · paga ' + esc(quando(c.paga_em)) : '') + (c.erro && c.situacao !== 'paga' ? ' · ' + esc(c.erro) : '') + '</small></span>' +
         '<span class="v">' + esc(brl(c.valor)) + ' ' + tag(sc) + '</span>');
+      if (c.link && (c.situacao === 'aberta' || c.situacao === 'atrasada')) {   /* LEV SOUL v1.1: o link da fatura do Asaas, para todas */
+        linha.appendChild(bt('btn btn-s btn-sm', 'Copiar link', function () {
+          copiar(c.link).then(function (ok) { avisa(ok ? 'Link de pagamento copiado. Mande no WhatsApp da pessoa.' : 'Não consegui copiar.'); });
+        }));
+      }
       if (ehAdm() && (c.situacao === 'aberta' || c.situacao === 'atrasada')) {
         linha.appendChild(bt('btn btn-s btn-sm', 'Recebi', function () { confirmarPagamento(c, A, function () { popAss(A.id); recarregar(); }); }));
       }
@@ -788,6 +810,10 @@ var LEVSOUL = (function () {
   }
   function telaPendencias(r) {
     var g = el('div', 'ls-grade');
+    g.appendChild(bloco('Assinantes novos: marcar a 1ª sessão', 'chamar no WhatsApp', st.acolher && st.acolher.length, st.acolher, st.acolherErro, 'Nenhum assinante novo esperando.', function (x) {
+      return bt('ls-item', '<span class="t">' + esc(x.nome || '—') + ' <small>' + esc(pagouTxt(x)) + (x.pessoas > 1 ? ' · ' + x.pessoas + ' pessoas' : '') + '</small></span><span class="v">' + tag(['Chamar agora', 'pend']) + '</span>',
+        function () { popAcolher(x); });
+    }));
     g.appendChild(bloco('Pedidos dos clientes', 'resposta obrigatória', st.pedidos && st.pedidos.length, st.pedidos, st.pedidosErro, 'Nenhum pedido em aberto.', function (x) {
       var s = SIT_PEDIDO[x.situacao] || [x.situacao, 'espera'];
       return bt('ls-item', '<span class="t">' + esc(x.pessoa || '—') + ' <small>' + esc(TIPO_PEDIDO[x.tipo] || x.tipo) + ' · ' + esc(quando(x.criado_em)) + '</small></span><span class="v">' + tag(s) + '</span>',
@@ -820,6 +846,47 @@ var LEVSOUL = (function () {
         function () { P.fechar(); avisa('Resposta registrada.'); recarregar(); });
     });
     rodape(P, [x.whatsapp ? bt('btn btn-s', 'Abrir conversa', function () { abrirWa(x.whatsapp); }) : null, x.assinatura_id ? bt('btn btn-s', 'Ver assinante', function () { popAss(x.assinatura_id); }) : null, ok]);
+  }
+  function pagouTxt(x) { return x.pago_em ? 'pagou ' + quando(x.pago_em) : (x.ativa_desde ? 'ativo desde ' + ddmm(x.ativa_desde) : 'ativo'); }
+  /* texto aprovado pelo Gabriel (mensagem do Lev Soul): a secretária confere antes de enviar */
+  function textoAcolher(x) {
+    var eu = (typeof CU !== 'undefined' && CU && CU.nome && CU.admin !== true) ? primeiro(CU.nome) : '';
+    return 'Oi, ' + primeiro(x.nome) + '! ' + (eu ? 'Aqui é a ' + eu + ', do acolhimento do Lev Soul.' : 'Aqui é o acolhimento do Lev Soul.') +
+      ' Seu Lev Soul já está ativo. Vamos marcar a sua primeira sessão? Me conta quais dias e horários ficam melhores para você.';
+  }
+  function popAcolher(x) {
+    if (!window.moldura) return;
+    var P = moldura.pop({ largura: '520px', titulo: 'Assinante novo' });
+    cab(P, tag(['Chamar agora', 'pend']), x.nome || '—', fone(x.whatsapp));
+    P.corpo.appendChild(info([
+      ['Pagamento', pagouTxt(x).replace(/^pagou /, '') + (x.meio === 'cartao' ? ' · cartão' : x.meio === 'pix' ? ' · Pix' : '')],
+      ['Pessoas na assinatura', String(x.pessoas || 1)],
+      ['Entrou', x.porta === 'site' ? 'sozinho, pelo site' : 'pela recepção']
+    ]));
+    P.corpo.appendChild(el('p', 'ls-orienta', esc('O site prometeu que a equipe chama no WhatsApp para marcar a 1ª sessão. Chame, marque a sessão no Feegow e depois toque em "Já chamei".')));
+    var txt = textoAcolher(x);
+    P.corpo.appendChild(el('div', 'ls-msg', esc(txt)));
+    var a = aviso(P.corpo);
+    var bZap = bt('btn btn-s', 'Abrir conversa com o texto', function () { abrirWa(x.whatsapp, txt); copiar(txt); });
+    var ok = bt('btn btn-p', 'Já chamei', function () {
+      acao(ok, a, function () { return rpc('ls_cx_acolhimento_feito', { p_assinatura_id: x.assinatura_id }); },
+        function () { P.fechar(); avisa('Registrado. Saiu da lista.'); recarregar(); });
+    });
+    rodape(P, [bt('btn btn-s', 'Ver assinante', function () { popAss(x.assinatura_id); }), bZap, ok]);
+  }
+  /* para o Início e os avisos do navegador (js/inicio.js e GV.pendenciasAgora em js/guias.js) */
+  function pendencias() {
+    return (st.acolher || []).map(function (x) {
+      return { chave: 'acolher|' + x.assinatura_id, nome: x.nome || '—', titulo: 'Nova pendência · Lev Soul: assinante novo',
+               corpo: (x.nome || '—') + ' · chamar no WhatsApp para marcar a 1ª sessão', abrir: function () { abrirAcolher(x.assinatura_id); } };
+    });
+  }
+  function pronto() { return st.acolher !== null || !logado(); }
+  function abrirAcolher(id) {
+    var x = (st.acolher || []).filter(function (y) { return y.assinatura_id === id; })[0];
+    st.aba = 'pendencias';
+    if (naTela()) { desenhar(); carregarAba(); } else if (window.irPara) irPara('levsoul');
+    if (x) setTimeout(function () { popAcolher(x); }, 400);
   }
   function popCadastro(x) {
     var P = moldura.pop({ largura: '520px', titulo: 'Ligação com o Feegow' });
@@ -1168,5 +1235,6 @@ var LEVSOUL = (function () {
     ativa = on;
   }).observe(secao, { attributes: true, attributeFilter: ['class'] });
 
-  return { abrir: abrir, sair: sair, contratar: function () { contratar(); }, meuLink: meuLink, resumo: carregarResumo };
+  return { abrir: abrir, sair: sair, contratar: function () { contratar(); }, meuLink: meuLink, resumo: carregarResumo,
+           pendencias: pendencias, pronto: pronto, abrirAcolher: abrirAcolher };
 })();

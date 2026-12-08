@@ -24,8 +24,8 @@ var ALERTA = (function () {
   var K_ULTIMO = 'cortex.alerta.ultimo_aviso_em';
   var K_CONHECIDAS = 'cortex.alerta.conhecidas.v1';
   var K_WIN = 'cortex.alerta.windows';   /* 'ok' = o teste do Windows passou; 'sem' = entrou sem confirmar */
-  var ORDEM = ['fin', 'agenda', 'corte', 'falhas', 'prof', 'gaveta', 'cad', 'excl'];
-  var ROT = { fin: 'Cobrar', agenda: 'Agenda', corte: 'Corte', falhas: 'Falhas', prof: 'Profissionais', gaveta: 'Gaveta', cad: 'Cadastros', excl: 'Exclusões' };
+  var ORDEM = ['fin', 'levsoul', 'agenda', 'corte', 'falhas', 'prof', 'gaveta', 'cad', 'excl'];   /* v3 (08/12/2026): + Lev Soul, assinante novo */
+  var ROT = { fin: 'Cobrar', levsoul: 'Lev Soul', agenda: 'Agenda', corte: 'Corte', falhas: 'Falhas', prof: 'Profissionais', gaveta: 'Gaveta', cad: 'Cadastros', excl: 'Exclusões' };
   var ICONE_NOTIF = 'img/levsoul-marca.png';
 
   var st = {
