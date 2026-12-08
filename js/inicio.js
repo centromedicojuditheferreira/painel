@@ -60,6 +60,13 @@ var INICIO = (function () {
         }) });
     }
 
+    /* Lev Soul (v1.1, 08/12/2026): assinante novo esperando a recepção chamar no WhatsApp para marcar a 1ª sessão */
+    var lsv = (window.LEVSOUL && LEVSOUL.pendencias) ? LEVSOUL.pendencias() : [];
+    if (lsv.length) {
+      agora.push({ chave: 'levsoul', rot: 'Lev Soul', etq: lsv.length > 1 ? 'assinantes novos' : 'assinante novo', cor: 'orquidea', n: lsv.length,
+        l1: lsv[0].nome, l2: 'chamar no WhatsApp para marcar a 1ª sessão', abrir: lsv[0].abrir });
+    }
+
     /* Gaveta: tarefa da hora (contar, contar de novo, diferença, fechar) */
     var gv = (window.GAVETA && GAVETA.pendencias) ? GAVETA.pendencias() : [];
     if (gv.length) {

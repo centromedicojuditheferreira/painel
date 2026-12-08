@@ -574,9 +574,13 @@ function pendenciasAgora(){
     poe("fin", x.chave, "Nova pendência · Cobrar paciente", (x.paciente || "—") + " · " + (x.origem || "") + (FCOB.situacaoCurta ? " · " + FCOB.situacaoCurta(x) : ""),
         function(){ FCOB.abrir(x.chave); });
   });
+  /* LEV SOUL v1.1 (08/12/2026): assinante novo esperando a recepção chamar no WhatsApp (js/levsoul.js) */
+  var ls = (window.LEVSOUL && LEVSOUL.pendencias) ? LEVSOUL.pendencias() : [];
+  ls.forEach(function(x){ poe("levsoul", x.chave, x.titulo, x.corpo, x.abrir); });
   P.pronto.prof = true; P.pronto.gaveta = true;
   P.pronto.fin = window.FCOB && FCOB.pronto ? FCOB.pronto() : true;
-  P.partes = { agenda: ag.length, corte: co.length, falhas: fa.length, cad: cd.length, excl: ex.length, prof: pr.length, gaveta: gv.length, fin: fi.length };
+  P.pronto.levsoul = window.LEVSOUL && LEVSOUL.pronto ? LEVSOUL.pronto() : true;
+  P.partes = { agenda: ag.length, corte: co.length, falhas: fa.length, cad: cd.length, excl: ex.length, prof: pr.length, gaveta: gv.length, fin: fi.length, levsoul: ls.length };
   return P;
 }
 
